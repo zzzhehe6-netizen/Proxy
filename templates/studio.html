@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kira Studio</title>
+<link rel="stylesheet" href="/static/studio.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">Kira Studio</div>
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-view="chat">Agent</button>
+    <button class="tab" data-view="terminal">Python</button>
+    <button class="tab" data-view="files">Files</button>
+    <button class="tab" data-view="build">Build</button>
+    <button class="tab" data-view="settings">Cấu hình</button>
+  </nav>
+  <div class="statusbar">
+    <span id="model-badge">—</span>
+    <span id="dot" class="dot"></span>
+  </div>
+</header>
+
+<main>
+  <section id="view-chat" class="view active">
+    <div id="messages" class="messages">
+      <div class="msg system">Kira Studio — agent thao tác thật: gọi tool đọc/ghi file, chạy Python sandbox, build .so (arm64/arm32), build APK. Gõ lệnh để bắt đầu.</div>
+    </div>
+    <form id="chat-form" class="composer">
+      <textarea id="chat-input" rows="2" placeholder="Nhập yêu cầu… (Shift+Enter xuống dòng, Enter gửi)"></textarea>
+      <button id="send-btn" type="submit">Gửi</button>
+      <button id="reset-btn" type="button" class="ghost" title="Xoá lịch sử">Reset</button>
+    </form>
+  </section>
+
+  <section id="view-terminal" class="view">
+    <div class="panel-row">
+      <textarea id="py-code" class="code" rows="10" placeholder="print('hello')"></textarea>
+    </div>
+    <div class="panel-row inline">
+      <label>timeout(s) <input id="py-timeout" type="number" value="10" min="1" max="30"></label>
+      <button id="py-run" class="primary">Chạy</button>
+    </div>
+    <pre id="py-out" class="out"></pre>
+  </section>
+
+  <section id="view-files" class="view">
+    <div class="panel-row inline">
+      <button id="files-refresh" class="ghost">Tải lại</button>
+      <button id="file-new" class="ghost">File mới</button>
+    </div>
+    <div class="split">
+      <ul id="file-list" class="file-list"></ul>
+      <div class="editor">
+        <input id="file-path" placeholder="đường dẫn (vd: notes.md)">
+        <textarea id="file-content" class="code" rows="14"></textarea>
+        <div class="panel-row inline">
+          <button id="file-save" class="primary">Lưu</button>
+          <button id="file-delete" class="danger">Xoá</button>
+          <span id="file-status" class="muted"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-build" class="view">
+    <div class="card">
+      <h3>Build .so — NDK clang</h3>
+      <textarea id="so-code" class="code" rows="7" placeholder="int add(int a, int b) { return a + b; }"></textarea>
+      <div class="panel-row inline">
+        <input id="so-name" value="libnative.so">
+        <select id="so-abi">
+          <option value="arm64-v8a">arm64-v8a</option>
+          <option value="armeabi-v7a">armeabi-v7a</option>
+        </select>
+        <button id="so-build" class="primary">Build .so</button>
+      </div>
+      <pre id="so-out" class="out"></pre>
+    </div>
+    <div class="card">
+      <h3>Build APK — aapt2 / d8 / apksigner</h3>
+      <div class="panel-row inline">
+        <input id="apk-pkg" value="com.kira.app" placeholder="package">
+        <input id="apk-label" value="KiraApp" placeholder="nhãn">
+        <button id="apk-build" class="primary">Build APK</button>
+      </div>
+      <textarea id="apk-java" class="code" rows="6" placeholder="(tuỳ chọn) MainActivity.java — để trống dùng template"></textarea>
+      <div class="panel-row inline">
+        <input id="apk-so" placeholder="(tuỳ chọn) đường dẫn .so trong workspace, vd: out/arm64-v8a/libnative.so">
+        <button id="apk-inspect" class="ghost">Inspect APK</button>
+      </div>
+      <pre id="apk-out" class="out"></pre>
+    </div>
+  </section>
+
+  <section id="view-settings" class="view">
+    <div class="card">
+      <h3>Kira AI</h3>
+      <label class="field">Model
+        <input id="cfg-model" placeholder="deepseek-v4-pro">
+      </label>
+      <label class="field">API key <span id="cfg-key-mask" class="muted"></span>
+        <input id="cfg-key" type="password" placeholder="để trống = không đổi">
+      </label>
+      <label class="field">Bot token <span id="cfg-token-mask" class="muted"></span>
+        <input id="cfg-token" type="password" placeholder="để trống = không đổi">
+      </label>
+      <label class="field">System prompt
+        <textarea id="cfg-prompt" class="code" rows="5" placeholder="để trống = dùng mặc định"></textarea>
+      </label>
+      <div class="panel-row inline">
+        <label>chat/ngày <input id="cfg-daily" type="number" min="0"></label>
+        <label>python/ngày <input id="cfg-py" type="number" min="0"></label>
+        <label><input id="cfg-sandbox" type="checkbox"> bật sandbox</label>
+      </div>
+      <div class="panel-row inline">
+        <button id="cfg-save" class="primary">Lưu</button>
+        <button id="cfg-restart" class="ghost">Lưu + khởi động lại bot</button>
+        <span id="cfg-status" class="muted"></span>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Trạng thái</h3>
+      <pre id="status-out" class="out"></pre>
+      <button id="status-refresh" class="ghost">Làm mới</button>
+    </div>
+  </section>
+</main>
+
+<script type="module" src="/static/studio.js"></script>
+</body>
+</html>
